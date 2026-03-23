@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Esfera 3D com Mudança de Cor Aleatória</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Arial', sans-serif;
+        }
+
+        /* Container principal */
+        .container {
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        /* Esfera 3D */
+        .sphere {
+            width: 300px;
+            height: 300px;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: rotateSphere 20s linear infinite;
+            transition: all 0.3s ease;
+        }
+
+        /* Cada face da esfera */
+        .face {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8), rgba(0,0,0,0.2));
+            box-shadow: 0 0 20px rgba(0,0,0,0.3);
+            transition: background 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Efeito de brilho ao passar o mouse */
+        .sphere:hover {
+            transform: scale(1.05);
+            filter: drop-shadow(0 0 20px rgba(255,255,255,0.5));
+        }
+
+        .sphere:hover .face {
+            animation: pulse 0.6s ease-out;
+        }
+
+        /* Animação de pulsação */
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.02);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* Rotação contínua da esfera */
+        @keyframes rotateSphere {
+            0% {
+                transform: rotateX(0deg) rotateY(0deg);
+            }
+            100% {
+                transform: rotateX(360deg) rotateY(360deg);
+            }
+        }
+
+        /* Texto informativo */
+        .info {
+            text-align: center;
+            margin-top: 50px;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .info p {
+            margin: 10px 0;
+        }
+
+        .color-code {
+            background: rgba(0,0,0,0.7);
+            padding: 8px 16px;
+            border-radius: 25px;
+            display: inline-block;
+            font-family: monospace;
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .sphere {
+                width: 250px;
+                height: 250px;
+            }
+            .face {
+                width: 250px;
+                height: 250px;
+            }
+            .info {
+                margin-top: 30px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div>
+        <div class="container">
+            <div class="sphere" id="sphere">
+                <div class="face" id="face1"></div>
+            </div>
+        </div>
+        <div class="info">
+            <p>✨ Passe o mouse sobre a esfera ✨</p>
+            <p class="color-code" id="colorCode">Cor: #ffffff</p>
+        </div>
+    </div>
+
+    <script>
+        const sphere = document.getElementById('sphere');
+        const face = document.getElementById('face1');
+        const colorCodeElement = document.getElementById('colorCode');
+
+        // Função para gerar cor aleatória
+        function getRandomColor() {
+            // Gera valores RGB aleatórios entre 0 e 255
+            const r = Math.floor(Math.random() * 256);
+            const g = Math.floor(Math.random() * 256);
+            const b = Math.floor(Math.random() * 256);
+            
+            // Converte para hexadecimal
+            const hex = `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+            
+            return { r, g, b, hex };
+        }
+
+        // Função para criar gradiente radial com a cor aleatória
+        function createRadialGradient(r, g, b) {
+            // Cria um gradiente radial que dá um efeito 3D à esfera
+            // A cor principal fica mais clara no topo esquerdo e mais escura no centro
+            const lightR = Math.min(255, r + 80);
+            const lightG = Math.min(255, g + 80);
+            const lightB = Math.min(255, b + 80);
+            
+            const darkR = Math.max(0, r - 60);
+            const darkG = Math.max(0, g - 60);
+            const darkB = Math.max(0, b - 60);
+            
+            return `radial-gradient(circle at 35% 35%, rgba(${lightR}, ${lightG}, ${lightB}, 0.9), rgba(${darkR}, ${darkG}, ${darkB}, 0.7), rgba(${r}, ${g}, ${b}, 0.9))`;
+        }
+
+        // Função para mudar a cor da esfera
+        function changeSphereColor() {
+            const { r, g, b, hex } = getRandomColor();
+            
+            // Cria o gradiente com a nova cor
+            const gradient = createRadialGradient(r, g, b);
+            
+            // Aplica a nova cor com uma transição suave
+            face.style.background = gradient;
+            
+            // Atualiza o código de cor na interface
+            colorCodeElement.textContent = `Cor: ${hex}`;
+            colorCodeElement.style.background = `rgba(0,0,0,0.7)`;
+            
+            // Efeito de feedback visual (opcional)
+            console.log(`Cor alterada para: ${hex}`);
+        }
+
+        // Função para gerar múltiplas cores rapidamente (efeito de transição)
+        let colorChangeTimeout;
+        
+        function handleMouseEnter() {
+            // Cancela qualquer timeout anterior
+            if (colorChangeTimeout) {
+                clearTimeout(colorChangeTimeout);
+            }
+            
+            // Muda a cor imediatamente
+            changeSphereColor();
+            
+            // Adiciona um efeito de mudança rápida para mais dinamismo
+            // Muda a cor mais 2 vezes rapidamente
+            let changes = 0;
+            const rapidChange = setInterval(() => {
+                changeSphereColor();
+                changes++;
+                if (changes >= 2) {
+                    clearInterval(rapidChange);
+                }
+            }, 100);
+        }
+
+        // Adiciona evento de mouse enter (quando o mouse passa por cima)
+        sphere.addEventListener('mouseenter', handleMouseEnter);
+        
+        // Evento opcional: quando o mouse sai, podemos manter a cor ou resetar
+        // sphere.addEventListener('mouseleave', () => {
+        //     // Opcional: resetar para uma cor padrão
+        //     // face.style.background = 'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8), rgba(0,0,0,0.2))';
+        //     // colorCodeElement.textContent = 'Cor: #ffffff';
+        // });
+        
+        // Inicializa com uma cor aleatória na primeira carga
+        window.addEventListener('load', () => {
+            changeSphereColor();
+            
+            // Adiciona um efeito de brilho sutil
+            setTimeout(() => {
+                sphere.style.animation = 'rotateSphere 20s linear infinite';
+            }, 100);
+        });
+        
+        // Adiciona suporte para toque em dispositivos móveis
+        sphere.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            handleMouseEnter();
+        });
+        
+        // Efeito de destaque ao carregar a página
+        console.log('✨ Esfera 3D carregada! Passe o mouse para ver a mágica acontecer! ✨');
+    </script>
+</body>
+</html>
